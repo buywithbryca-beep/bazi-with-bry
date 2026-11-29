@@ -211,6 +211,8 @@ textarea#copyfallback{width:100%;min-height:160px;margin-top:10px;background:var
 .qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
 @media (max-width:860px){.qgrid{grid-template-columns:1fr}}
 .tgs{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.jyp{margin-top:12px;border:1px solid var(--line,#ddd);border-radius:8px;padding:10px 14px}.jyp summary{cursor:pointer;font-weight:600;font-size:13.5px}.jyp textarea{width:100%;box-sizing:border-box;font:12.5px/1.45 inherit;margin:6px 0;padding:8px;resize:vertical}
+.tgr,.rp-tgr{margin-top:12px;padding:12px 14px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13.5px;line-height:1.5}.tgr ul,.rp-tgr ul{margin:6px 0 8px;padding-left:18px}.tgr li,.rp-tgr li{margin:4px 0}.tgr-h{margin:0;font-size:14px}.tgr-rule{margin:6px 0 0;font-size:13px}.tgr-src{display:block;margin-top:4px;font-size:11.5px;color:var(--muted)}
 .tgs-head,.tgs-row{display:grid;grid-template-columns:minmax(178px,1.4fr) 1fr 1fr;gap:8px;align-items:center}
 .tgs3 .tgs-head,.tgs3 .tgs-row{grid-template-columns:minmax(178px,1.4fr) 1fr 1fr 1fr}
 .tgs-head span{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:center}
@@ -979,7 +981,7 @@ function render(){
   for(var yq = c.input.y; yq <= c.input.y + 100; yq++) qOpts += '<option value="' + yq + '"' + (yq===fyQ?' selected':'') + '>' + yq + ' ' + E.yearGanzhi(yq) + (yq===cbyQ?' (current)':'') + '</option>';
   html += '<section class="panel sect" id="quick"><div class="sect-h"><h2>Reading for ' + fyQ + '</h2><span class="zh">十神 流年</span><span class="aside"><label class="lab" for="qr-year" style="margin-right:6px">Year</label><select id="qr-year" class="mini-sel">' + qOpts + '</select></span></div>' +
     '<div class="qgrid"><div><h3 class="qr-h" style="margin-top:0">Ten God strength</h3>' + strengthHTML(SQ) +
-    '<p class="hint" style="margin-top:10px">Each Ten God as a share of the strongest (100%). Natal is the birth chart; ' + fyQ + ' adds the year pillar to the birth chart (our own method: other calculators weight the year differently, so their annual figures will not match); ' + fyQ + ' + Luck also adds the Luck Pillar in force. Day Master included, month branch counted double, hidden stems weighted evenly, four season multiplier, square root scale.</p></div>' +
+    '<p class="hint" style="margin-top:10px">Each Ten God as a share of the strongest (100%). Natal is the birth chart; ' + fyQ + ' adds the year pillar to the birth chart (our own method: other calculators weight the year differently, so their annual figures will not match); ' + fyQ + ' + Luck also adds the Luck Pillar in force. Day Master included, month branch counted double, hidden stems weighted evenly, four season multiplier, square root scale.</p>' + strengthReadHTML(SQ) + jyPromptHTML() + '</div>' +
     '<div>' + quickHTML(QQ) + '</div></div>' + aiBoxHTML() + requestBoxHTML() + '</section>';
 
   // elements + ten gods
@@ -1108,6 +1110,8 @@ function render(){
   $('fy-sel').onchange = function(){ setFY(+this.value); };
   function setTop(y){ var sy = window.scrollY; y = Math.max(c.input.y, Math.min(c.input.y + 100, y)); state.focusYear = y; var lk = null; c.luck.forEach(function(l,i){ if(Date.UTC(y,1,10) >= l.startMs) lk = i; }); if(lk!==null){ state.luckIdx = lk; state.year = y; } render(); window.scrollTo(0, sy); }
   $('top-year').onchange = function(){ setTop(+this.value); };
+  $('b-jyp').onclick = function(){ var t = $('jyp-t'), ok = $('jyp-ok'), done = function(){ ok.textContent = 'Copied'; setTimeout(function(){ ok.textContent = ''; }, 1800); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(JY_PROMPT).then(done, function(){ t.select(); document.execCommand('copy'); done(); }); else { t.select(); document.execCommand('copy'); done(); } };
   $('top-prev').onclick = function(){ setTop((state.focusYear||cby) - 1); };
   $('top-next').onclick = function(){ setTop((state.focusYear||cby) + 1); };
   $('qr-year').onchange = function(){ var y = +this.value; state.focusYear = y; var lk = null; c.luck.forEach(function(l,i){ if(Date.UTC(y,1,10) >= l.startMs) lk = i; }); if(lk!==null){ state.luckIdx = lk; state.year = y; } render(); var q = $('quick'); if(q) q.scrollIntoView({block:'start'}); };
@@ -1324,6 +1328,46 @@ function strengthHTML(S, forPrint){
       return '<div class="tgs-row"><span class="tgs-name"><b class="zh el-' + el + ' rp-el-' + el + '">' + r.stem + '</b> ' + TGL(r.god) + ' <span class="zh tgs-zh">' + r.god + '</span></span>' +
         bar(r.nat, 'tgs-nat') + bar(r.yo, 'tgs-yr') + bar(r.yr, 'tgs-yr') + '</div>';
     }).join('') + '</div>';
+}
+
+/* ---------- Bry's prompt for analysing a Joey Yap Personal Chart PDF (copy and paste into an AI chat) ---------- */
+var JY_PROMPT = "Act as an advanced classical BaZi (Four Pillars of Destiny) and Joey Yap BaZi Profiling™ strategist. I am uploading my Joey Yap Personal Chart PDF(s). Analyze my chart(s) with zero fluff, zero wishful thinking, and strict technical precision.\n\nFollow this exact analytical framework:\n\n1. NATAL BASELINE & DAY MASTER STRENGTH\n- Identify my Day Master, its true strength (weak vs. strong), its roots, and any built-in natal formations (Three Harmonies, Three Meetings, permanent Clashes, Harms, Punishments, or missing elements / 0% profiles).\n- Explain how my Day Master strength changes the real-world meaning of my top 10 Profiles (e.g., for a weak Day Master, high Wealth/Pioneer/Director profiles represent heavy workload, pressure, and \"busyness\" rather than automatic cash retention, and high Output without Resource/Companion support risks burnout or unrewarded effort).\n\n2. YEAR-OVER-YEAR COMPARISON (PREVIOUS YEAR VS. UPCOMING YEAR)\n- Compare the Natal vs. Annual 10 Profiles Strength percentages, 5 Structures, and 6 Aspects bars across the charts provided.\n- Explain why certain spikes (such as rising Financial or Output/Contribution bars) can create a \"false wealth\" or cash-drain trap if Companion/Resource support drops or negative annual stars are active.\n\n3. FULL STRUCTURAL WARNING & MINEFIELD AUDIT\n- Check every Stem and Branch of the upcoming Annual Pillar and current 10-Year Luck Pillar against all four of my Natal Pillars (Year, Month, Day, Hour) and my Nobleman stars.\n- Explicitly flag every:\n  * Direct Clash (衝) & Year Breaker (歲破)\n  * Three Punishment (三刑) — specify whether 2/3 partial or 3/3 full activation\n  * Harm (害) & Destruction (破)\n  * Stem Combinations (合) that bind or neutralize helpful elements (e.g., Resource/Water)\n  * Death & Emptiness / Void (空亡) branches and 12 Growth Phases (e.g., Sickness 病, Death 死, Extinction 絕)\n  * Negative Annual BaZi Stars (e.g., Greater Consumer 大耗, Brutal Defeat 暴敗, Swallow Trap 吞陷, White Tiger 白虎)\n  * Qi Men Dun Jia Doors/Stars (e.g., Death Door 死門, Delusion Door 杜門) and unfavorable Mobility Directions.\n\n4. MONTH-BY-MONTH FIRING ZONES & DEFENSIVE PLAYBOOK\n- Audit all 12 monthly pillars of the upcoming solar year against my Natal, Luck, and Annual pillars—do not skip hidden combinations, harms, or clashes in \"seemingly good\" months.\n- Identify which specific palaces (Month = career/business, Day = self/health, Hour = projects/side skills, Year = outer networks) are under siege vs. un-clashed.\n- Give practical, cautious survival and risk-management rules tailored to my actual situation (including where to route income if my Career/Month palace is clashing, when to go into defensive lockdown, and which Qi Men directions/stars offer realistic footholds).";
+function jyPromptHTML(){
+  return '<details class="jyp"><summary>Prompt: analyse a Joey Yap chart PDF</summary><p class="hint">Copy the prompt, open your AI chat, upload your Joey Yap Personal Chart PDF(s) and paste it in.</p>' +
+    '<textarea id="jyp-t" readonly rows="12">' + esc(JY_PROMPT) + '</textarea><div class="actions"><button type="button" class="btn small" id="b-jyp">Copy prompt</button><span class="toast" id="jyp-ok"></span></div></details>';
+}
+
+/* ---------- How to read the strength chart for a year ---------- */
+// Reading approach after Joey Yap's published advice on annual profiles: natal = baseline, the year = the weather.
+// The bars themselves are our own calculation (see the note under the chart).
+var TG_YEAR = {
+  '偏财':['expansion, side income, deals and windfalls','take measured risks, pitch new ideas, look beyond your usual income'],
+  '正财':['steady income, budgets, assets and follow through','focus on the core work, put systems in place, lock in reliable income'],
+  '七杀':['pressure, competition and crises that can turn into breakthroughs','take on the hard problem and lead from the front, but keep your temper'],
+  '正官':['rules, reputation, promotion and formal roles','play by the book and build credibility with the people above you'],
+  '伤官':['visibility, disruption, marketing and speaking out','get seen and improve old methods, but choose how you challenge authority'],
+  '食神':['creating, enjoying and refining a craft','produce work, raise the quality, protect your quality of life'],
+  '正印':['learning, credentials, mentors and long term planning','study, ask experienced people, build foundations'],
+  '偏印':['intuition, niche research, strategy and pivots','think differently, research quietly, trust your read'],
+  '劫财':['networking, partnerships and competition for the same pie','collaborate, but guard your money and put agreements in writing'],
+  '比肩':['peers, alliances, teamwork and independence','build your circle and grow through equal partnerships']
+};
+function strengthReadHTML(S, forPrint){
+  var R = S.rows.slice(), Y = S.year, nm = function(g){ return '<b>' + TGL(g) + '</b>'; };
+  var byYear = R.slice().sort(function(a,b){ return b.yo - a.yo; }), byNat = R.slice().sort(function(a,b){ return b.nat - a.nat; });
+  var top = byYear.filter(function(r){ return r.yo > 0; }).slice(0, 2);
+  var d = R.map(function(r){ return {r:r, d:r.yo - r.nat}; }), up = d.slice().sort(function(a,b){ return b.d - a.d; })[0], dn = d.slice().sort(function(a,b){ return a.d - b.d; })[0];
+  var fresh = R.filter(function(r){ return r.nat === 0 && r.yo >= 10; });
+  var withL = R.slice().sort(function(a,b){ return b.yr - a.yr; })[0];
+  var li = [];
+  li.push('<li><b>Baseline (natal):</b> ' + byNat.slice(0, 2).map(function(r){ return nm(r.god) + ' ' + r.nat + '%'; }).join(' and ') + '. This is the default wiring and does not change.</li>');
+  li.push('<li><b>The year\'s main theme:</b> ' + top.map(function(r){ return nm(r.god) + ' ' + r.yo + '%'; }).join(' and ') + '. ' + (TG_YEAR[top[0].god] ? 'Situations keep pulling toward ' + TG_YEAR[top[0].god][0] + '. How to play it: ' + TG_YEAR[top[0].god][1] + '.' : '') + '</li>');
+  if(up && up.d >= 10) li.push('<li><b>Biggest surge:</b> ' + nm(up.r.god) + ' ' + up.r.nat + '% to ' + up.r.yo + '% (+' + up.d + '). Usually the year\'s biggest opening: ' + TG_YEAR[up.r.god][0] + '. How to play it: ' + TG_YEAR[up.r.god][1] + '.</li>');
+  fresh.forEach(function(r){ if(!(up && up.r.god === r.god)) li.push('<li><b>New this year:</b> ' + nm(r.god) + ' is 0% at birth and ' + r.yo + '% in ' + Y + ', a temporary window for ' + TG_YEAR[r.god][0] + '.</li>'); });
+  if(dn && dn.d <= -10) li.push('<li><b>Easing off:</b> ' + nm(dn.r.god) + ' ' + dn.r.nat + '% to ' + dn.r.yo + '% (' + dn.d + '). The skill is not lost; the year simply rewards it less, so do not lean on it alone.</li>');
+  if(withL && withL.god !== byYear[0].god) li.push('<li><b>With the Luck Pillar:</b> the ten year chapter tilts the year toward ' + nm(withL.god) + ' (' + withL.yr + '%).</li>');
+  return '<div class="' + (forPrint ? 'rp-' : '') + 'tgr"><h4 class="tgr-h">How to read ' + Y + '</h4><ul>' + li.join('') + '</ul>' +
+    '<p class="tgr-rule"><b>Dress for the weather.</b> Natal is the body type; the year is the forecast. Lean into the year\'s top bars when choosing goals and projects, without abandoning your natural strengths. A rising money bar means money is moving, not that it stays: whether it is kept depends on the rest of the chart and the Luck Pillar. <span class="tgr-src">How to read: after Joey Yap\'s published approach to annual profiles. The bars are our own calculation and do not match his figures.</span></p></div>';
 }
 
 /* ---------- Built-in quick reading ---------- */
@@ -1675,7 +1719,7 @@ function reportBlocks(){
 
   // ten god strength + quick reading
   var SR = strengthChart(c, T), QR = quickReading(c, T, SR);
-  B.push({html: '<h2>0. Ten God strength, natal and ' + SR.year + '</h2>' + strengthHTML(SR, true) + '<div class="rp-note">Each Ten God against the strongest (100%), on a square root scale. ' + SR.year + ' adds the year pillar to the natal chart; ' + SR.year + ' + Luck also adds the Luck Pillar in force. Day Master included, month branch counted double, hidden stems weighted evenly, four season multiplier.</div>'});
+  B.push({html: '<h2>0. Ten God strength, natal and ' + SR.year + '</h2>' + strengthHTML(SR, true) + '<div class="rp-note">Each Ten God against the strongest (100%), on a square root scale. ' + SR.year + ' adds the year pillar to the natal chart; ' + SR.year + ' + Luck also adds the Luck Pillar in force. Day Master included, month branch counted double, hidden stems weighted evenly, four season multiplier.</div>' + strengthReadHTML(SR, true)});
   B.push({html: '<h2>0. Reading for ' + QR.year + '</h2><div class="rp-qr">' + quickHTML(QR, true) + '</div>'});
   if(state.ai && state.ai.key === chartKey()){
     var paras = state.ai.md.replace(/\r/g,'').split(/\n\s*\n/).map(function(x){ return x.trim(); }).filter(Boolean), first = true, pend = '';
