@@ -192,6 +192,7 @@ input[type=text],input[type=email],input[type=password],input[type=date],input[t
 .ic b{font-weight:600}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .toast{font-size:12.5px;color:var(--combo)}
+.topbar{position:sticky;top:0;z-index:5;padding-top:10px!important;padding-bottom:10px!important}.topbar .actions{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}.topbar .lab{margin:0;display:inline}.topbar select{width:auto!important;min-width:9rem;flex:0 0 auto;font:inherit;padding:5px 8px;margin:0}.topbar .btn{margin:0;white-space:nowrap}.topbar-sp{flex:1}.topbar .hint{margin:6px 0 0!important;font-size:12px}@media(max-width:600px){.topbar .actions{flex-wrap:wrap}.topbar-sp{display:none}}
 .notes{font-size:13px;color:var(--muted)}
 .notes p{margin:0 0 8px;max-width:78ch}
 .notes b{color:var(--ink);font-weight:600}
@@ -927,6 +928,13 @@ function render(){
   var dmp = c.pillars[1], yp = c.pillars[3];
   var nowYear = new Date().getFullYear();
 
+  // Top bar: year and export, so nothing needs scrolling to change
+  var tby = currentBaziYear(), tfy = state.focusYear || tby, tOpts = '';
+  for(var ty = inp.y; ty <= inp.y + 100; ty++) tOpts += '<option value="' + ty + '"' + (ty===tfy?' selected':'') + '>' + ty + ' ' + E.yearGanzhi(ty) + (ty===tby?' (current)':'') + '</option>';
+  html += '<section class="panel sect topbar"><div class="actions"><button type="button" class="btn small" id="top-prev" aria-label="Previous year">&larr;</button><label class="lab" for="top-year">Year</label><select id="top-year">' + tOpts + '</select><button type="button" class="btn small" id="top-next" aria-label="Next year">&rarr;</button>' +
+    '<span class="topbar-sp"></span><button type="button" class="btn primary" id="b-pdf">Download PDF report</button><button type="button" class="btn small" id="b-copy">Copy as text</button><span class="toast" id="toast"></span></div>' +
+    '<p class="hint" style="margin-top:8px">The year sets the reading, the timing outlook, the annual interactions and the PDF report (A4: chart, Luck Pillars and the timing outlook for ' + tfy + ').</p><div id="fbwrap"></div></section>';
+
   // summary
   html += '<section class="panel sect"><div class="summary">' +
     '<div class="dm-glyph zh el-' + c.dmEl + ' bg-' + c.dmEl + '">' + c.dm + '</div><div>' +
@@ -1087,8 +1095,6 @@ function render(){
   html += '<section class="panel sect era-card" data-era><div class="era-copy"><div class="era-kicker">Esoteric Research Analyst</div><h2>Go beyond BaZi</h2><p>Explore Bry\'s Esoteric Research Analyst app: Chaldean Numerology, Tarot, I Ching, Vedic Astrology and the Vietnamese Zodiac, all in one place.</p></div><a class="btn primary era-btn" href="' + ERA_URL + '" target="_blank" rel="noopener">Explore the research app</a></section>';
 
   // copy + notes
-  html += '<section class="panel sect"><div class="sect-h"><h2>Export</h2></div><div class="actions"><button type="button" class="btn primary" id="b-pdf">Download PDF report</button><button type="button" class="btn small" id="b-copy">Copy as text</button><span class="toast" id="toast"></span></div>' +
-    '<p class="hint" style="margin-top:8px">An A4 report of the chart, Luck Pillars and the timing outlook for ' + (state.focusYear || currentBaziYear()) + '. To report on another year, change the Focus year in the Timing outlook first.</p><div id="fbwrap"></div></section>';
   html += '<section class="panel sect notes"><div class="sect-h"><h2 style="color:var(--ink)">Method</h2></div>' +
     '<p><b>Year and Month Pillars</b> change at the exact moment of the solar terms (Li Chun for the year, each Jie term for the month), computed from the birth moment in universal time.</p>' +
     '<p><b>Day and Hour Pillars</b> use the original local clock time exactly as recorded, with no daylight saving removal, UTC conversion, longitude or true solar time correction (fixed convention). The historical UTC offset, including daylight saving, is used only to find the exact moment for the Year and Month solar terms.</p>' +
@@ -1100,6 +1106,10 @@ function render(){
   R.innerHTML = html;
   function setFY(y){ y = Math.max(c.input.y, Math.min(c.input.y + 100, y)); state.focusYear = y; var lk = null; c.luck.forEach(function(l,i){ if(Date.UTC(y,1,10) >= l.startMs) lk = i; }); if(lk!==null){ state.luckIdx = lk; state.year = y; } render(); var o=$('outlook'); if(o) o.scrollIntoView({block:'start'}); }
   $('fy-sel').onchange = function(){ setFY(+this.value); };
+  function setTop(y){ var sy = window.scrollY; y = Math.max(c.input.y, Math.min(c.input.y + 100, y)); state.focusYear = y; var lk = null; c.luck.forEach(function(l,i){ if(Date.UTC(y,1,10) >= l.startMs) lk = i; }); if(lk!==null){ state.luckIdx = lk; state.year = y; } render(); window.scrollTo(0, sy); }
+  $('top-year').onchange = function(){ setTop(+this.value); };
+  $('top-prev').onclick = function(){ setTop((state.focusYear||cby) - 1); };
+  $('top-next').onclick = function(){ setTop((state.focusYear||cby) + 1); };
   $('qr-year').onchange = function(){ var y = +this.value; state.focusYear = y; var lk = null; c.luck.forEach(function(l,i){ if(Date.UTC(y,1,10) >= l.startMs) lk = i; }); if(lk!==null){ state.luckIdx = lk; state.year = y; } render(); var q = $('quick'); if(q) q.scrollIntoView({block:'start'}); };
   wireAi();
   wireRequest();
